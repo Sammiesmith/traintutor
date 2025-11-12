@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrainTutor • Module</title>
+  <style>
+    :root{--bg:#0f1322;--panel:#161b2e;--ink:#e9eefb;--muted:#a9b3d1;--chip:#1f2541;--accent:#78e08f;--radius:16px}
+    body{margin:0;background:linear-gradient(180deg,#0d1120,#121833);color:var(--ink);font:16px/1.45 system-ui}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:980px;margin:auto;padding:28px}
+    .crumbs{color:var(--muted);margin-bottom:12px}
+    .card{background:var(--panel);border:1px solid #222841;border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.25);padding:22px}
+    h1{margin:0 0 6px;font-size:26px}
+    .scenario{margin:16px 0;padding:14px;border-radius:12px;background:#121a38;border:1px solid #2a3157}
+    .scenario .who{opacity:.8;font-size:14px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    textarea{width:100%;min-height:92px;border-radius:12px;background:#0e1430;border:1px solid #2b335f;color:var(--ink);padding:12px;font:16px/1.4 system-ui}
+    .btn{cursor:pointer;padding:10px 12px;border-radius:12px;border:1px solid #2b345f;background:#1c244b;color:var(--ink);font-weight:600}
+    .btn.primary{background:#11311f;border-color:#265a3e}
+    .feedback{margin-top:14px;padding:12px;border:1px dashed #36528b;border-radius:12px;background:#0f1a3a}
+    .meter{height:10px;background:#0f1430;border-radius:999px;border:1px solid #2a335f;overflow:hidden}
+    .meter>div{height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166,#9bffb0);width:0%}
+    .footer{display:flex;justify-content:space-between;margin-top:16px}
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">← Dashboard</a></div>
+    <div class="card">
+      <h1 id="title">Module</h1>
+      <p class="muted">Let's get started! I'm going to show you a few scenarios of common student mistakes on this assignment. Please submit 1–2 sentences of feedback. I'll then give targeted suggestions based on our pedagogy guide.</p>
+
+      <div id="scenarioBox" class="scenario"></div>
+
+      <label for="coachInput"><strong>Your feedback to the student</strong></label>
+      <textarea id="coachInput" placeholder="Type 1–2 sentences here..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" onclick="grade()">Get feedback</button>
+        <button class="btn" onclick="skip()">Next</button>
+      </div>
+
+      <div id="result" class="feedback" hidden>
+        <div class="row" style="justify-content:space-between">
+          <strong>Score</strong>
+          <span id="scoreText" class="muted"></span>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+        <div id="tips" style="margin-top:10px"></div>
+        <div style="margin-top:10px">
+          <strong>Example improvement:</strong>
+          <div id="modelAnswer" class="scenario" style="margin:8px 0 0"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="muted" id="progress"></span>
+        <div class="row">
+          <button class="btn" onclick="prev()">Prev</button>
+          <button class="btn primary" onclick="next()">Next</button>
+          <a class="btn" href="end.html">Finish module</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Simple client-side data & flow (replace with real data/LLM calls) ---
+    const scenariosByAssignment = {
+      hw1:[
+        {problem:"What is the probability of seeing exactly 10 heads in 100 tosses of a fair coin?",
+         student:"I think it's 10/100 because I see heads ~10% of the time, but this feels too simple?"},
+        {problem:"Given a random variable X with mean 0 and variance 1, what is P(|X|>2)?",
+         student:"Maybe 0 because the mean is zero?"},
+      ],
+      lab1:[
+        {problem:"Vectorizing a computation over an array of probabilities.",
+         student:"I used a for-loop, is that okay for large arrays?"},
+      ],
+      hw2:[
+        {problem:"Compute expectation of a discrete rv from its pmf.",
+         student:"Do I average the values or the probabilities?"},
+      ],
+      lab2:[
+        {problem:"Bootstrap confidence interval implementation.",
+         student:"If I repeat resampling many times, shouldn't the CI shrink to 0?"},
+      ]
+    };
+
+    const url = new URL(location.href);
+    const moduleId = url.searchParams.get('id') || 'hw1';
+    const scenarios = scenariosByAssignment[moduleId] || scenariosByAssignment.hw1;
+    const titleMap = {hw1:'HW 1', lab1:'Lab 1', hw2:'HW 2', lab2:'Lab 2'};
+
+    let i=0;
+    const key=`traintutor-progress-v1`;
+    const saved=JSON.parse(localStorage.getItem(key)||'{}');
+
+    document.getElementById('title').textContent = `${titleMap[moduleId]||moduleId} • Tutor Module`;
+
+    function render(){
+      const s=scenarios[i];
+      document.getElementById('scenarioBox').innerHTML = `<div class="who"><strong>Assignment problem</strong></div>${s.problem}<hr style="border-color:#2a3157"> <div class="who"><strong>Student</strong></div>${s.student}`;
+      document.getElementById('progress').textContent=`Scenario ${i+1} of ${scenarios.length}`;
+      document.getElementById('result').hidden=true;
+      document.getElementById('coachInput').value='';
+    }
+
+    function grade(){
+      const text=document.getElementById('coachInput').value.trim();
+      const out=document.getElementById('result');
+      if(!text){alert('Please enter 1–2 sentences.');return}
+      // --- Stub: scoring heuristic to mimic an LLM rubric ---
+      const rubric = [
+        {key:'concept', test:/because|reason|definition|by|since|therefore/i, tip:'Explain the underlying concept before computing.'},
+        {key:'process', test:/step|first|then|next|formula|use/i, tip:'Outline a clear step-by-step process.'},
+        {key:'student', test:/you|your|let\'s|together/i, tip:'Address the student directly and validate their reasoning.'},
+        {key:'check', test:/check|verify|edge|assumption|units/i, tip:'Mention a check/edge case to verify the approach.'}
+      ];
+      let score=0, tips=[];
+      rubric.forEach(r=>{ if(r.test.test(text)) {score+=25} else {tips.push(r.tip)} });
+      document.getElementById('meterFill').style.width=score+'%';
+      document.getElementById('scoreText').textContent=`${score}/100`;
+      document.getElementById('tips').innerHTML = tips.length? `<ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`: '<em>Great coverage!</em>';
+      // Example improved response
+      const s=scenarios[i];
+      const exemplar = `You\'re right to question the intuition. For ${s.problem.toLowerCase()} use the appropriate definition and outline the steps briefly, then suggest a next check.`;
+      document.getElementById('modelAnswer').textContent = exemplar;
+      out.hidden=false;
+
+      // persist completion per scenario
+      saved[moduleId] = {status:'todo', last:new Date().toISOString(), progress: i+1};
+      if(i===scenarios.length-1){ saved[moduleId].status='done'; }
+      localStorage.setItem(key, JSON.stringify(saved));
+    }
+
+    function next(){ if(i<scenarios.length-1){ i++; render() } }
+    function prev(){ if(i>0){ i--; render() } }
+    function skip(){ next() }
+
+    render();
+  </script>
+</body>
+</html>

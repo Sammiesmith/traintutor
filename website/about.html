@@ -1,0 +1,64 @@
+<!-- =========================
+FILE: about.html (Profile / Login / Project blurb)
+Save this as about.html
+========================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrainTutor • Profile & About</title>
+  <style>
+    :root{--panel:#161b2e;--ink:#e9eefb;--muted:#a9b3d1}
+    body{margin:0;background:linear-gradient(180deg,#0d1120,#121833);color:var(--ink);font:16px/1.45 system-ui}
+    .wrap{max-width:860px;margin:auto;padding:28px}
+    .card{background:var(--panel);border:1px solid #222841;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:22px;margin-bottom:18px}
+    input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #2a335f;background:#0f1533;color:var(--ink)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{cursor:pointer;padding:10px 12px;border-radius:12px;border:1px solid #2b345f;background:#1c244b;color:var(--ink);font-weight:600}
+    a{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Your Profile</h2>
+      <div class="row" style="width:100%">
+        <div style="flex:1;min-width:240px">
+          <label>Name</label>
+          <input id="name" placeholder="Your name" />
+        </div>
+        <div style="flex:1;min-width:240px">
+          <label>Email</label>
+          <input id="email" placeholder="@berkeley.edu" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="save()">Save</button>
+        <a class="btn" href="index.html">Back to Dashboard</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>About this project</h2>
+      <p>TrainTutor is a web platform that helps Data 140 tutors practice responding to student questions for OH and labs. Tutors see realistic scenarios, write 1–2 sentence replies, and receive targeted feedback scored against pedagogy-aligned rubrics. Progress updates the dashboard and usage stats.</p>
+    </div>
+  </div>
+
+  <script>
+    const key='traintutor-profile-v1';
+    function load(){
+      try{const p=JSON.parse(localStorage.getItem(key)||'{}');
+        if(p.name) document.getElementById('name').value=p.name;
+        if(p.email) document.getElementById('email').value=p.email;
+      }catch(e){}
+    }
+    function save(){
+      const p={name:document.getElementById('name').value.trim(), email:document.getElementById('email').value.trim()};
+      localStorage.setItem(key, JSON.stringify(p));
+      alert('Saved!');
+    }
+    load();
+  </script>
+</body>
+</html>

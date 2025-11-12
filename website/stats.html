@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrainTutor • Usage Stats</title>
+  <style>
+    :root{--panel:#161b2e;--ink:#e9eefb;--muted:#a9b3d1}
+    body{margin:0;background:linear-gradient(180deg,#0d1120,#121833);color:var(--ink);font:16px/1.45 system-ui}
+    .wrap{max-width:980px;margin:auto;padding:28px}
+    .card{background:var(--panel);border:1px solid #222841;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:22px}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border-bottom:1px solid #2a3157;padding:10px;text-align:left}
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Usage & Summary Stats</h2>
+      <p class="muted">This page can be powered by your backend or a static CSV. Below is a simple view derived from local progress.</p>
+      <table>
+        <thead><tr><th>Assignment</th><th>Status</th><th>Completed Scenarios</th><th>Last Activity</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p style="margin-top:12px"><a href="index.html">← Back to Dashboard</a></p>
+    </div>
+  </div>
+
+  <script>
+    const key='traintutor-progress-v1';
+    const saved=JSON.parse(localStorage.getItem(key)||'{}');
+    const labels={hw1:'HW 1',lab1:'Lab 1',hw2:'HW 2',lab2:'Lab 2',hw3:'HW 3',lab3:'Lab 3'}
+    const tbody=document.getElementById('rows');
+    Object.keys(labels).forEach(id=>{
+      const r=saved[id]||{};
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${labels[id]}</td><td>${r.status||'—'}</td><td>${r.progress||0}</td><td>${r.last? new Date(r.last).toLocaleString(): '—'}</td>`;
+      tbody.appendChild(tr);
+    })
+  </script>
+</body>
+</html>

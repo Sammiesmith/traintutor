@@ -1,0 +1,176 @@
+<!-- =========================
+FILE: index.html (Dashboard)
+Save this as index.html
+========================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrainTutor • Dashboard</title>
+  <style>
+    :root{
+      --bg:#0f1322; --panel:#161b2e; --ink:#e9eefb; --muted:#a9b3d1; --accent:#78e08f; --accent2:#c6d4ff; --warn:#ffd166; --locked:#7a82a6; --chip:#1f2541; --good:#7ed957; --bad:#ff6b6b;
+      --radius:16px; --shadow:0 8px 24px rgba(0,0,0,.25);
+      --grid-gap:14px;
+      font-synthesis-weight:none;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0d1120, #121833);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    /* Sidebar */
+    .sidebar{background:var(--panel);border-right:1px solid #222841;padding:24px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+    .brand-logo{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#90f7ec,#32ccbc)}
+    .brand h1{font-size:18px;margin:0 0 2px 0}
+    .brand small{color:var(--muted)}
+    .nav{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+    .nav a{padding:12px 14px;border-radius:12px;background:var(--chip);color:var(--ink);border:1px solid #2a3157}
+    .nav a:hover{background:#262e56}
+    .nav .accent{background:#1a3c2a;border-color:#2f6946}
+    .nav .accent:hover{background:#204733}
+    .note{margin-top:24px;padding:14px;border-left:4px solid var(--warn);background:#2a2435;border-radius:8px}
+    .note strong{color:var(--warn)}
+    /* Main */
+    .main{padding:28px 28px 56px}
+    .card{background:var(--panel);border:1px solid #222841;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+    .hero{display:flex;gap:22px;align-items:flex-start}
+    .hero h2{margin:0 0 6px 0;font-weight:750;letter-spacing:.2px}
+    .hero p{margin:0;color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--chip);border:1px solid #2a3157;color:var(--muted);font-size:13px}
+    .chip.good{color:#c7ffd1;border-color:#2a5c3c;background:#153222}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--grid-gap)}
+    .section{margin-top:24px}
+    .section h3{margin:0 0 10px 0}
+    .tile{padding:16px 14px;border-radius:14px;background:#182042;border:1px solid #283062;display:flex;flex-direction:column;gap:8px}
+    .tile .tag{font-size:12px;color:var(--muted)}
+    .tile .title{font-weight:650;letter-spacing:.2px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:12px;border:1px solid #2b345f;background:#1c244b;color:var(--ink);font-weight:600}
+    .btn:hover{filter:brightness(1.1)}
+    .btn.primary{background:#11311f;border-color:#265a3e}
+    .btn.ghost{background:transparent}
+    .pill{padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid #2b345f;background:#131a36}
+    .pill.locked{opacity:.55}
+    .pill.done{border-color:#285a3f;background:#0f261a;color:#9fe0b4}
+    .summary{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--grid-gap)}
+    @media (max-width:920px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.summary{grid-template-columns:1fr}.hero{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true"></div>
+        <div>
+          <h1>TrainTutor</h1>
+          <small>Data 140 Tutor Prep</small>
+        </div>
+      </div>
+      <div class="nav">
+        <a class="accent" href="index.html">🏠 Dashboard</a>
+        <a href="stats.html">📊 Usage stats</a>
+        <a href="about.html">👤 Your Profile & About</a>
+        <a class="ghost" href="#" onclick="logout()">↪ log out</a>
+      </div>
+      <div class="note">
+        <strong>Important:</strong> To get tutors to actually use this tool, we highlight how it helps during OH. Completing modules unlocks quick-reference tips embedded in each assignment.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="card hero">
+        <div>
+          <h2>Hi there, welcome to TrainTutor!</h2>
+          <p>This tool helps you prepare for answering student questions on course assignments. Click an assignment to get started.</p>
+          <div class="chips">
+            <span class="chip good">Pedagogy-aligned feedback coach</span>
+            <span class="chip">Tracks strengths & areas to improve</span>
+            <span class="chip">Unlocks quick OH tips</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Assignments</h3>
+        <div class="grid" id="assignmentGrid"></div>
+      </div>
+
+      <div class="section summary">
+        <div class="card">
+          <h3>Your Learning Summary</h3>
+          <p class="muted">This updates as you complete modules.</p>
+          <div class="chips" id="summaryChips"></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="row">
+            <button class="btn primary" onclick="goFirstTodo()">Start next module</button>
+            <button class="btn" onclick="resetProgress()">Reset progress</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const assignments=[
+      {id:"hw1", kind:"HW", label:"HW 1", status:"done"},
+      {id:"lab1", kind:"Lab", label:"Lab 1", status:"done"},
+      {id:"hw2", kind:"HW", label:"HW 2", status:"todo"},
+      {id:"lab2", kind:"Lab", label:"Lab 2", status:"todo"},
+      {id:"hw3", kind:"HW", label:"HW 3", status:"locked"},
+      {id:"lab3", kind:"Lab", label:"Lab 3", status:"locked"},
+    ];
+
+    const key = 'traintutor-progress-v1';
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+
+    function statusOf(a){return saved[a.id]?.status || a.status}
+
+    function renderGrid(){
+      const el=document.getElementById('assignmentGrid');
+      el.innerHTML='';
+      assignments.forEach(a=>{
+        const st=statusOf(a);
+        const tile=document.createElement('div');
+        tile.className='tile';
+        tile.innerHTML=`<span class="tag">${a.kind}</span>
+          <div class="title">${a.label}</div>
+          <div class="row">
+            <span class="pill ${st==='done'?'done':''} ${st==='locked'?'locked':''}">${st}</span>
+            <a class="btn ${st==='locked'?'ghost':''}" ${st==='locked'?'aria-disabled="true"':''} href="module.html?id=${a.id}" onclick="${st==='locked'?'event.preventDefault()':''}">Open</a>
+          </div>`;
+        el.appendChild(tile);
+      })
+    }
+
+    function summarize(){
+      const chips=document.getElementById('summaryChips');
+      const done=assignments.filter(a=>statusOf(a)==='done').length;
+      const todo=assignments.filter(a=>statusOf(a)==='todo').length;
+      chips.innerHTML=`
+        <span class="chip good">Completed: ${done}</span>
+        <span class="chip">To do: ${todo}</span>
+        <span class="chip">Locked: ${assignments.length-done-todo}</span>`;
+    }
+
+    function goFirstTodo(){
+      const a=assignments.find(x=>statusOf(x)==='todo');
+      if(a) location.href=`module.html?id=${a.id}`;
+      else alert('All set!');
+    }
+
+    function resetProgress(){
+      if(confirm('Reset local progress?')){localStorage.removeItem(key);location.reload()}
+    }
+
+    function logout(){alert('Stub: wire this to your auth flow.')}  
+
+    renderGrid();
+    summarize();
+  </script>
+</body>
+</html>
